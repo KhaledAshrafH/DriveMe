@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/readme-cover.webp" alt="DriveMe cover" width="100%" />
+<img src="assets/DriveMe-cover.png" alt="DriveMe cover" width="100%" />
 
 # DriveMe
 
