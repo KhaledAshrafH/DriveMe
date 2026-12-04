@@ -1,94 +1,157 @@
+<div align="center">
+
+<img src="assets/readme-cover.webp" alt="DriveMe cover" width="100%" />
+
 # DriveMe
 
-DriveMe is a Java application that helps users to communicate with car drivers to transport users to any area. It uses SOLID principles, software engineering, and OOP concepts to implement the functionality and design of the application. The application has two versions: one with web service in Spring Boot and another with console.
+**Ride-hailing back end in Java and Spring Boot: customers request rides, drivers in that area bid on them, and an admin approves drivers and sets area discounts.**
 
-## Features
+<p>
+  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
+  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" alt="Maven" />
+</p>
 
-The application has the following features:
+<a href="https://khaledashraf.vercel.app/en/projects/driveme"><b>Portfolio</b></a> &nbsp;•&nbsp; <a href="https://github.com/KhaledAshrafH/DriveMe/issues"><b>Report an Issue</b></a>
 
-- **User registration**: The user can register to the system by providing username, mobile number, email (optional), and password. If the user wants to register as a driver, the driving license and national id should also be provided.
-- **Driver verification**: The admin user can verify driver registration by listing all pending driver registrations and verifying any of them.
-- **Ride request**: The user can request a ride by entering the source area's name and the destination area's name.
-- **Ride notification**: The driver can add some areas to get notification when any ride is requested and one of these areas is added as the source area.
-- **Ride offer**: The driver can list all rides with source area within one of the driver's favorite areas. The driver can suggest a price to this ride and notify the user with this price. Each price suggestion is called an "offer".
-- **Account suspension**: The admin can suspend any driver/user account. By suspending an account, the corresponding user cannot login into the application.
-- **Driver rating**: The user can rate any driver by providing a star rating from 1 to 5 (1 worst, 5 best).
-- **Rating list**: The driver can list user ratings. All user ratings are visible to the driver.
-- **Rating average**: The user can check the average rating for the driver. The driver's information includes the average user rating.
-- **Data persistence**: Data from the above features are persisted using a database.
+</div>
 
-The web service version of the application also has the following additional features:
+---
 
-- **Web service**: The application exposes all features as web services using Spring Boot framework.
-- **Design patterns**: The application applies design patterns to all features as needed within sprint 1 and sprint 2 requirements.
-- **Event logging**: The admin can show the events that happened on a specific ride. These include captain putting a price, user accepting the price, captain arriving to user location, captain arriving to user destination. Each event has a name, a time, and the involved parties.
-- **Area discount**: The admin can add discounts on specific areas. If any ride is going to that area, a 10% discount is applied to the ride price. This discount does not affect the price that the captain suggests. The ride price is added with no discount to the captain balance once completing the ride, but the discount is applied to what the user pays for this ride.
-- **Booking refactoring**: The booking ride logic is refactored to add a new way to book a ride. Only the drivers within the ride source area and available to handle a new request are notified. The user can also specify the number of passengers in this ride.
-- **Discount chain**: Various discounts are applied to the ride price. So what the user pays passes by some discounts, if they should be applied then the ride price is reduced accordingly.
+## 📖 About
 
-## Installation
+**DriveMe** connects passengers with nearby drivers, like a small Uber or Careem back end. It was built in two **Scrum sprints** for the *Advanced Software Engineering* course at FCAI, Cairo University, with a focus on **SOLID** principles and **design patterns**:
 
-To install and run the console version of the application, you need to have Java Development Kit (JDK) installed on your machine. You can download JDK from [here](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html). 
+| Sprint | Deliverable |
+|---|---|
+| **Sprint 1** | Console application: registration, driver verification, ride requests, offers and ratings |
+| **Sprint 2** | Two versions, **console** and **Spring Boot REST API**, adding event logging, area discounts, a discount chain and refactored booking |
 
-To install and run the web service version of the application, you need to have Maven installed on your machine. You can download Maven from [here](https://maven.apache.org/download.cgi). 
+## ✨ Features
 
-You also need to have Spring Boot installed on your machine. You can download Spring Boot from [here](https://spring.io/projects/spring-framework/).
+- **Registration and login** for customers and drivers. Drivers also give a licence and national ID, and stay **PENDING** until an admin approves them.
+- **Favourite areas**: drivers subscribe to areas and are **notified** of ride requests starting there.
+- **Ride requests and offers**: a customer requests *source → destination*, drivers bid a price, and the customer accepts one offer.
+- **Ride lifecycle**: the driver updates their location, arrives and finishes the ride. Every step is recorded in the **admin event log**.
+- **Ratings**: customers rate drivers from 1 to 5, and the driver's average rating is shown.
+- **Admin**: approve drivers, add **area discounts**, set the current date and day (to trigger holiday and birthday discounts) and view the event log.
+- **Discount chain (Decorator)**:
 
-To clone the project repo, you can use the following command:
+  | Discount | Amount |
+  |---|:-:|
+  | First ride | 10 % |
+  | Admin area discount (destination area) | 10 % |
+  | Two passengers | 5 % |
+  | Public holiday | 5 % |
+  | Customer's birthday | 5 % |
+
+## 🔌 API
+
+The server runs on `http://localhost:8080`. A ready-made **Postman** collection is in `Sprint 2/Sprint2New.postman_collection.json`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/signUp/customer` | Register a customer (JSON body) |
+| `GET` | `/signin/customer/{username}/{password}` | Customer login |
+| `GET` | `/customer/{username}/Request` | Request a ride (JSON body: source, destination, passengers) |
+| `GET` | `/ListOffers/{username}` | List the offers for the customer's ride |
+| `POST` | `/SelectOffer/{username}/{id}` | Accept an offer |
+| `POST` | `/driver/addRate/{rate}/{customer}/{driver}` | Rate a driver |
+| `POST` | `/signUp/driver` | Register a driver (pending approval) |
+| `GET` | `/signin/driver/{username}/{password}` | Driver login |
+| `GET` | `/{driver}/addArea/{area}` | Add a favourite area |
+| `POST` | `/{driver}/addOffer/{customer}/{price}` | Offer a price for a ride |
+| `POST` | `/driver/{driver}/{location}` | Update the driver's location |
+| `GET` | `/driver/{driver}/checkArriving` · `/checkFinishing` | Mark arrival / ride finished |
+| `GET` | `/approve/driver/{username}` | **Admin**: approve a driver |
+| `POST` | `/admin/{area}` | **Admin**: add an area discount |
+| `POST` | `/admin/setCurrentDay/{day}` · `/admin/setCurrentDate/{date}` | **Admin**: set the simulated date |
+| `GET` | `/admin/viewLog` | **Admin**: view the ride event log |
+| `GET` | `/list/customer` · `/list/driver` | List users |
+
+```bash
+curl -X POST localhost:8080/signUp/customer -H "Content-Type: application/json" \
+     -d '{"username":"sara","mobile":"0100","password":"p1"}'
+# sara is sign up in The System And His State ACTIVE
 ```
+
+> [!NOTE]
+> Data is kept **in memory** (singleton lists), so it resets when the server restarts. `/list/driver` and `/list/customer` currently include passwords in their responses, so they are for demo use only.
+
+## 🏗️ Design
+
+<p align="center">
+  <img src="Sprint%202/classDiagram.png" alt="Class diagram" width="85%" />
+</p>
+
+<details>
+<summary>Component and decomposition diagrams</summary>
+<br />
+<p align="center">
+  <img src="Sprint%202/component.png" alt="Component diagram" width="70%" />
+  <img src="Sprint%202/decomposition.png" alt="Decomposition diagram" width="70%" />
+</p>
+</details>
+
+## 🛠️ Tech Stack
+
+| Area | Technologies |
+|---|---|
+| **Language** | Java 11+ |
+| **Back end** | Spring Boot 2.6 (spring-boot-starter-web), REST controllers |
+| **Design patterns** | Singleton (data stores, admin, event log), Decorator (discount chain), State (user / driver / ride states) |
+| **Build & tools** | Maven, Postman collection |
+| **Process** | Scrum (2 sprints), Trello, UML class, component & decomposition diagrams |
+
+## 📁 Project Structure
+
+```text
+DriveMe
+├── Sprint 1/src/                       # console app (sprint 1)
+└── Sprint 2/
+    ├── Sprint2WithConsole/src/         # console app (sprint 2)
+    ├── Sprint2WithWebService/          # Spring Boot REST API
+    │   ├── pom.xml
+    │   └── src/main/java/Application/
+    │       ├── Main.java               # @SpringBootApplication
+    │       ├── CustomerController.java  DriverController.java  AdminController.java  EventsController.java
+    │       ├── Control/                # Registration, Administrator, DataBase/ (singleton lists, Events)
+    │       ├── User/                   # User, Customer, Driver, states
+    │       └── Trip/                   # Request, Offer, Ride, Service + Discount decorators
+    ├── Sprint2New.postman_collection.json
+    ├── *.docx, ASE-…-ProjectDescription.pdf   # SDS, scrum meeting notes, project brief
+    └── classDiagram.png  component.png  decomposition.png  trello.jpeg
+```
+
+## 🚀 Getting Started
+
+**Prerequisites:** JDK 11+ and Maven 3.6+.
+
+```bash
 git clone https://github.com/KhaledAshrafH/DriveMe.git
-```
-
-## Usage
-
-To use the application, you need to register as either a user or a driver. You can then login with your credentials and access the features according to your role.
-
-If you are a user, you can request a ride by entering your source and destination areas. You will then receive offers from drivers who are interested in your ride. You can accept any offer and start your ride. You can also rate your driver after completing your ride. You can also check your driver’s average rating before accepting their offer.
-
-If you are a driver, you can add some areas to get notified when a ride is requested in those areas. You can then make an offer for any ride that matches your preferences. You will then wait for the user to accept your offer and start your ride. You can also check your ratings from users who have rated you.
-
-If you are an admin, you can verify driver registrations by approving or rejecting them. You can also suspend any user or driver account if they violate the rules. You can also add discounts to specific areas to attract more users. You can also view the events that happened on any ride.
-
-To run the console version of the application, you need to navigate to the project directory and execute the following command:
-```
-java -jar TransportationApp.jar
-```
-
-To run the web service version of the application, you need to navigate to the project directory and execute the following command:
-```
+cd "DriveMe/Sprint 2/Sprint2WithWebService"
 mvn spring-boot:run
 ```
 
+Then import the Postman collection, or use `curl` as shown above. To run the **console** version, open `Sprint 2/Sprint2WithConsole` in your IDE and run `Main`.
 
-The web service will run on port 8080 by default. You can use any REST client tool such as Postman or curl to test the web service endpoints.
+## 👥 Team
 
+| Name | GitHub |
+|---|---|
+| Khaled Ashraf | [@KhaledAshrafH](https://github.com/KhaledAshrafH) |
+| Ahmed Sayed | [@AhmedSayed117](https://github.com/AhmedSayed117) |
+| Ebrahim Mohammed | [@EbrahimHeggy](https://github.com/EbrahimHeggy) |
+| Zeyad Maher | [@ZeyadMaher](https://github.com/ZeyadMaher) |
 
-## Contributing
+## 📄 License
 
-The project is open for contributions. If you want to contribute to this project, please follow these steps:
+Distributed under the **MIT License**. See [`LICENSE.md`](LICENSE.md) for details.
 
-- Fork the project repo
-- Create a new branch for your feature
-- Commit and push your changes to your branch
-- Create a pull request to the main branch
-- Wait for review and feedback
+---
 
-
-## Team
-
-The project is developed by a team of four students from the Faculty of Computers and Artificial Intelligence, Cairo University . The team members are:
-
-- [Khaled Ashraf](https://github.com/KhaledAshrafH).
-- [Ahmed Sayed](https://github.com/AhmedSayed117).
-- [Ebrahim Mohammed](https://github.com/EbrahimHeggy).
-- [Zeyad Maher](https://github.com/ZeyadMaher).
-
-
-## Contact
-
-If you have any questions, suggestions, or feedback, please feel free to contact me at 5aleda4rf@gmail.com.
-
-## License
-
-The project is licensed under MIT License. See [LICENSE] file for more details.
-
+<div align="center">
+  <sub>Built by <a href="https://github.com/KhaledAshrafH">Khaled Ashraf</a> &nbsp;·&nbsp; <a href="https://khaledashraf.vercel.app/en">Portfolio</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/5aleda4rf">LinkedIn</a></sub>
+  <br />
+  <sub>If you find this project useful, consider giving it a ⭐</sub>
+</div>
